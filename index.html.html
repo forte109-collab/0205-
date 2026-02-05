@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>辦公室雲端點餐助手</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&display=swap');
+        body { font-family: 'Noto Sans TC', sans-serif; }
+        .loading-spinner { border: 3px solid #f3f3f3; border-top: 3px solid #3498db; border-radius: 50%; width: 20px; height: 20px; animation: spin 1s linear infinite; display: inline-block; vertical-align: middle; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen pb-20">
+
+    <div class="max-w-md mx-auto bg-white shadow-lg min-h-screen">
+        <header class="bg-slate-800 text-white p-4 sticky top-0 z-10 shadow-md">
+            <h1 class="text-xl font-bold text-center">🥤 辦公室點餐 (雲端同步版)</h1>
+            <p class="text-xs text-center text-gray-300 mt-1">資料會自動傳送到主揪的試算表</p>
+        </header>
+
+        <div class="p-4 space-y-6">
+            <section>
+                <label class="block text-sm font-bold text-gray-700 mb-1">訂購人姓名</label>
+                <input type="text" id="userName" class="w-full border-2 border-gray-200 rounded-lg p-2 focus:border-blue-500 outline-none" placeholder="請輸入姓名">
+            </section>
+
+            <section>
+                <label class="block text-sm font-bold text-gray-700 mb-1">選擇品項 (依據照片內容)</label>
+                <select id="itemSelect" class="w-full border-2 border-gray-200 rounded-lg p-2 bg-white appearance-none">
+                    <optgroup label="好茶系列">
+                        <option value="熟香烏龍:30">熟香烏龍 $30</option>
+                        <option value="高山青茶:30">高山青茶 $30</option>
+                        <option value="茉莉綠茶:30">茉莉綠茶 $30</option>
+                        <option value="紅茶:30">紅茶 $30</option>
+                        <option value="梅子綠茶:45">梅子綠茶 $45</option>
+                        <option value="蜂蜜綠茶:45">蜂蜜綠茶 $45</option>
+                        <option value="養樂多綠茶:45">養樂多綠茶 $45</option>
+                        <option value="冰淇淋紅茶:50">冰淇淋紅茶 $50</option>
+                    </optgroup>
+                    <optgroup label="鮮果茶系列">
+                        <option value="檸檬汁:45">檸檬汁 $45</option>
+                        <option value="翡翠檸檬:45">翡翠檸檬 $45</option>
+                        <option value="檸檬愛玉:50">檸檬愛玉 $50</option>
+                        <option value="金桔檸檬:60">金桔檸檬 $60</option>
+                        <option value="葡萄柚綠茶:70">葡萄柚綠茶 $70</option>
+                    </optgroup>
+                    <optgroup label="鮮奶茶系列">
+                        <option value="鮮奶茶:60">鮮奶茶 $60</option>
+                        <option value="芝麻珍珠鮮奶茶:60">芝麻珍珠鮮奶茶 $60</option>
+                        <option value="原味珍珠鮮奶茶:60">原味珍珠鮮奶茶 $60</option>
+                        <option value="混珍珠鮮奶茶:60">混珍珠鮮奶茶 $60</option>
+                        <option value="紅豆鮮奶茶:60">紅豆鮮奶茶 $60</option>
+                        <option value="仙草凍鮮奶茶:60">仙草凍鮮奶茶 $60</option>
+                        <option value="布丁鮮奶茶:70">布丁鮮奶茶 $70</option>
+                    </optgroup>
+                    <optgroup label="綜合/冬季系列">
+                        <option value="綠豆沙:40">綠豆沙 $40</option>
+                        <option value="綠豆沙鮮奶:60">綠豆沙鮮奶 $60</option>
+                        <option value="美祿:65">美祿 $65</option>
+                        <option value="薑母茶:35">薑母茶(小) $35</option>
+                        <option value="燒仙草:50">燒仙草(小) $50</option>
+                        <option value="薑母奶茶:50">薑母奶茶 $50</option>
+                        <option value="薑母鮮奶茶:60">薑母鮮奶茶(小) $60</option>
+                    </optgroup>
+                </select>
+                <div class="mt-2 flex gap-2">
+                    <input type="text" id="customItemName" class="flex-1 border-2 border-gray-200 rounded-lg p-2 text-sm" placeholder="自訂品項 (若選單沒有)">
+                    <input type="number" id="customItemPrice" class="w-20 border-2 border-gray-200 rounded-lg p-2 text-sm" placeholder="金額">
+                </div>
+            </section>
+
+            <section class="grid grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">甜度</label>
+                    <select id="sugar" class="w-full border-2 border-gray-200 rounded-lg p-2 bg-white">
+                        <option>正常糖</option><option>少糖</option><option>半糖</option><option selected>微糖</option><option>無糖</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-1">冰塊</label>
+                    <select id="ice" class="w-full border-2 border-gray-200 rounded-lg p-2 bg-white">
+                        <option>正常冰</option><option>少冰</option><option selected>微冰</option><option>去冰</option><option>熱</option>
+                    </select>
+                </div>
+            </section>
+
+            <section>
+                <label class="block text-sm font-bold text-gray-700 mb-1">備註 (加料等)</label>
+                <input type="text" id="note" class="w-full border-2 border-gray-200 rounded-lg p-2" placeholder="例如：加珍珠+5元">
+            </section>
+
+            <button id="submitBtn" onclick="submitOrder()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition shadow-lg flex justify-center items-center gap-2">
+                🚀 送出點餐資料
+            </button>
+
+            <hr class="border-gray-200">
+
+            <section>
+                <h2 class="text-lg font-bold text-gray-800 mb-2">💾 您本次的點餐紀錄</h2>
+                <div id="localList" class="space-y-2 text-sm">
+                    </div>
+            </section>
+        </div>
+    </div>
+
+    <footer class="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white border-t border-gray-200 p-4 flex items-center justify-between shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.1)]">
+        <div>
+            <p class="text-xs text-gray-500">本機已點：<span id="localCount" class="font-bold text-blue-600">0</span> 杯</p>
+        </div>
+        <button onclick="copyLocalSummary()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-bold transition">
+            📋 複製我的紀錄
+        </button>
+    </footer>
+
+    <script>
+        // 【重要】請在此貼上你部署後得到的 Google 網頁應用程式網址
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbz8kJET-1SDE9iBpDCN77yzhZgW5ppqdAcXYITtIAzzWUUc4CZOxVY-uiML2qt_dldjpg/exec"; 
+
+        let myOrders = JSON.parse(localStorage.getItem('myOfficeOrders')) || [];
+
+        function renderLocalOrders() {
+            const listEl = document.getElementById('localList');
+            const countEl = document.getElementById('localCount');
+            listEl.innerHTML = myOrders.length === 0 ? '<p class="text-gray-400 italic">尚無點餐紀錄</p>' : '';
+            
+            myOrders.forEach((o, i) => {
+                listEl.innerHTML += `
+                    <div class="bg-blue-50 p-2 rounded border border-blue-100 flex justify-between">
+                        <span>${o.itemName} (${o.sugar}/${o.ice})</span>
+                        <span class="font-bold">$${o.price}</span>
+                    </div>
+                `;
+            });
+            countEl.innerText = myOrders.length;
+            localStorage.setItem('myOfficeOrders', JSON.stringify(myOrders));
+        }
+
+        async function submitOrder() {
+            const name = document.getElementById('userName').value.trim();
+            const itemVal = document.getElementById('itemSelect').value;
+            const customName = document.getElementById('customItemName').value.trim();
+            const customPrice = document.getElementById('customItemPrice').value;
+            const sugar = document.getElementById('sugar').value;
+            const ice = document.getElementById('ice').value;
+            const note = document.getElementById('note').value.trim();
+            const btn = document.getElementById('submitBtn');
+
+            if (!name) return alert("請輸入您的姓名！");
+            if (GAS_URL.includes("在此貼上")) return alert("尚未設定 API 網址，請洽詢開發者。");
+
+            let itemName, price;
+            if (customName) {
+                itemName = customName;
+                price = parseInt(customPrice) || 0;
+            } else {
+                [itemName, price] = itemVal.split(':');
+                price = parseInt(price);
+            }
+
+            const data = { user: name, itemName, sugar, ice, price, note };
+
+            // UI 狀態改變
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading-spinner"></span> 傳送中...';
+
+            try {
+                // 發送到 Google Sheets (No-CORS 模式)
+                await fetch(GAS_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    cache: 'no-cache',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                // 本地顯示
+                myOrders.push(data);
+                renderLocalOrders();
+                alert("點餐成功！資料已同步到雲端試算表。");
+                
+                // 清空欄位
+                document.getElementById('customItemName').value = "";
+                document.getElementById('customItemPrice').value = "";
+            } catch (e) {
+                alert("連線出錯，請檢查網路或 API 網址！");
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "🚀 送出點餐資料";
+            }
+        }
+
+        function copyLocalSummary() {
+            if (myOrders.length === 0) return;
+            let text = myOrders.map(o => `${o.user}: ${o.itemName} (${o.sugar}/${o.ice}) $${o.price}`).join('\n');
+            navigator.clipboard.writeText(text).then(() => alert("已複製您的點餐內容"));
+        }
+
+        renderLocalOrders();
+    </script>
+</body>
+</html>
